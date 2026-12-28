@@ -1,10 +1,28 @@
-name: Publish to npm
-on: workflow_dispatch
+name: Verify and publish
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+      - run: npm pack --dry-run --ignore-scripts
   publish:
-    if: github.ref == 'refs/heads/release'
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -19,6 +37,4 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - run: npm run lint
-      - run: npm test
       - run: npm publish --access public --provenance --ignore-scripts
