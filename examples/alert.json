@@ -1,0 +1,81 @@
+{
+  "name": "Maeve • Prepare alert",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Post failed",
+      "type": "n8n-nodes-maeve.maeveTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {
+        "event": "post.failed",
+        "workspaceId": "",
+        "allAccounts": true
+      }
+    },
+    {
+      "name": "Prepare alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [300, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "alert",
+              "type": "string",
+              "value": "=Post failed for {{ $json.data.accountName }}. Open it in Maeve {{ $json.data.appUrl }}"
+            },
+            {
+              "name": "eventId",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Post failed": {
+      "main": [
+        [
+          {
+            "node": "Prepare alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {
+    "Post failed": [
+      {
+        "json": {
+          "id": "83838383-8383-4838-8838-838383838383",
+          "type": "post.failed",
+          "version": 1,
+          "occurredAt": "2030-12-02T12:01:00.000Z",
+          "workspaceId": "17171717-1717-4717-8717-171717171717",
+          "data": {
+            "contentId": "68686868-6868-4686-8686-686868686868",
+            "appUrl": "https://maeve.example.test/workspace/content/68686868-6868-4686-8686-686868686868",
+            "integrationId": "27272727-2727-4727-8727-272727272727",
+            "platform": "linkedin",
+            "accountName": "Example Portfolio",
+            "sequence": 1,
+            "attemptId": null,
+            "outcome": "failed",
+            "reason": "connection_expired",
+            "platformPostId": null,
+            "permalink": null
+          }
+        }
+      }
+    ]
+  }
+}

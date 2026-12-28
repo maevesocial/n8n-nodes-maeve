@@ -1,0 +1,53 @@
+{
+  "name": "n8n-nodes-maeve",
+  "version": "0.1.1",
+  "description": "Create and schedule content in Maeve Social and listen for publishing outcomes.",
+  "license": "MIT",
+  "author": {
+    "name": "Maeve Social",
+    "email": "support@maevesocial.com"
+  },
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "files": [
+    "dist",
+    "examples"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "test": "node --test test/*.test.cjs"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/MaeveApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Maeve/Maeve.node.js",
+      "dist/nodes/Maeve/MaeveTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.7.4",
+    "n8n-workflow": "2.50.15",
+    "typescript": "5.9.3",
+    "@types/node": "22.19.1"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "homepage": "https://maevesocial.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maevesocial/n8n-nodes-maeve.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maevesocial/n8n-nodes-maeve/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

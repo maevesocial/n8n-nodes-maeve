@@ -1,0 +1,101 @@
+{
+  "post.scheduled": {
+    "id": "88888888-8888-4888-8888-888888888880",
+    "type": "post.scheduled",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "contentId": "99999999-9999-4999-8999-999999999990",
+      "scheduledAt": "2030-06-02T10:00:00.000Z"
+    }
+  },
+  "post.rescheduled": {
+    "id": "88888888-8888-4888-8888-888888888881",
+    "type": "post.rescheduled",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "contentId": "99999999-9999-4999-8999-999999999991",
+      "scheduledAt": "2030-06-02T10:00:00.000Z",
+      "previousScheduledAt": "2030-06-01T10:00:00.000Z"
+    }
+  },
+  "post.unscheduled": {
+    "id": "88888888-8888-4888-8888-888888888882",
+    "type": "post.unscheduled",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "contentId": "99999999-9999-4999-8999-999999999992",
+      "previousScheduledAt": "2030-06-01T10:00:00.000Z",
+      "reason": "moved_to_draft"
+    }
+  },
+  "draft.created": {
+    "id": "88888888-8888-4888-8888-888888888883",
+    "type": "draft.created",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": null,
+      "contentId": null,
+      "postId": "99999999-9999-4999-8999-999999999993",
+      "integrationIds": []
+    }
+  },
+  "media.uploaded": {
+    "id": "88888888-8888-4888-8888-888888888884",
+    "type": "media.uploaded",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": null,
+      "mediaId": "99999999-9999-4999-8999-999999999994"
+    }
+  },
+  "integration.disconnected": {
+    "id": "88888888-8888-4888-8888-888888888885",
+    "type": "integration.disconnected",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "reason": "connection_expired",
+      "platform": "instagram",
+      "accountName": "Example Studio"
+    }
+  },
+  "inbox.message.received": {
+    "id": "88888888-8888-4888-8888-888888888886",
+    "type": "inbox.message.received",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "messageId": "99999999-9999-4999-8999-999999999996",
+      "threadId": "69696969-6969-4696-8696-696969696969"
+    }
+  },
+  "automation.email_collected": {
+    "id": "88888888-8888-4888-8888-888888888887",
+    "type": "automation.email_collected",
+    "version": 1,
+    "occurredAt": "2030-12-02T13:02:00.000Z",
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "data": {
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "collectionId": "99999999-9999-4999-8999-999999999997",
+      "ruleId": "55555555-5555-4555-8555-555555555555"
+    }
+  }
+}

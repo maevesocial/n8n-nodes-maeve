@@ -1,0 +1,368 @@
+{
+  "writes": [
+    {
+      "action": "create_draft",
+      "input": {
+        "workspaceId": "17171717-1717-4717-8717-171717171717",
+        "integrationId": "27272727-2727-4727-8727-272727272727",
+        "workflowId": "content-calendar",
+        "stepId": "new-draft",
+        "sourceRecordId": "row:104",
+        "caption": "Publish the winter opening hours once approved.",
+        "mediaIds": ["37373737-3737-4737-8737-373737373737"]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content",
+        "body": {
+          "intent": "draft",
+          "integrationId": "27272727-2727-4727-8727-272727272727",
+          "captions": {
+            "canonical": "Publish the winter opening hours once approved."
+          },
+          "contentMedia": [
+            {
+              "mediaId": "37373737-3737-4737-8737-373737373737",
+              "order": 0
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "data": {
+            "id": "47474747-4747-4747-8747-474747474747",
+            "status": "draft",
+            "appUrl": "https://maeve.example.test/workspace/content/47474747-4747-4747-8747-474747474747"
+          },
+          "meta": null
+        }
+      }
+    },
+    {
+      "action": "schedule_post",
+      "input": {
+        "workspaceId": "17171717-1717-4717-8717-171717171717",
+        "integrationId": "27272727-2727-4727-8727-272727272727",
+        "workflowId": "content-calendar",
+        "stepId": "scheduled-release",
+        "sourceRecordId": "row:105",
+        "caption": "Our winter collection is here.",
+        "scheduledAt": "2030-07-01T19:00:00+10:00"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content",
+        "body": {
+          "intent": "schedule",
+          "integrationId": "27272727-2727-4727-8727-272727272727",
+          "captions": {
+            "canonical": "Our winter collection is here."
+          },
+          "scheduledAt": "2030-07-01T19:00:00+10:00"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "data": {
+            "id": "57575757-5757-4757-8757-575757575757",
+            "status": "scheduled",
+            "appUrl": "https://maeve.example.test/workspace/content/57575757-5757-4757-8757-575757575757"
+          },
+          "meta": null
+        }
+      }
+    },
+    {
+      "action": "publish_now",
+      "input": {
+        "workspaceId": "17171717-1717-4717-8717-171717171717",
+        "integrationId": "27272727-2727-4727-8727-272727272727",
+        "workflowId": "release-notice",
+        "stepId": "send-now",
+        "sourceRecordId": "announcement:522",
+        "caption": "Opening time update for today."
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content",
+        "body": {
+          "intent": "publish_now",
+          "integrationId": "27272727-2727-4727-8727-272727272727",
+          "captions": {
+            "canonical": "Opening time update for today."
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "data": {
+            "id": "67676767-6767-4767-8767-676767676767",
+            "status": "scheduled",
+            "appUrl": "https://maeve.example.test/workspace/content/67676767-6767-4767-8767-676767676767"
+          },
+          "meta": null
+        }
+      }
+    }
+  ],
+  "read": {
+    "action": "get_content",
+    "input": {
+      "workspaceId": "17171717-1717-4717-8717-171717171717",
+      "contentId": "67676767-6767-4767-8767-676767676767"
+    },
+    "request": {
+      "method": "GET",
+      "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content/67676767-6767-4767-8767-676767676767"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "data": {
+          "id": "67676767-6767-4767-8767-676767676767",
+          "appUrl": "https://maeve.example.test/workspace/content/67676767-6767-4767-8767-676767676767",
+          "permalink": null,
+          "platformPostId": null,
+          "organizationalTitle": null,
+          "internalTitle": null,
+          "publishTitle": null,
+          "origin": "user_created",
+          "allowedActions": null,
+          "notes": "",
+          "captions": {
+            "canonical": "Opening time update for today."
+          },
+          "resolvedCaption": "Opening time update for today.",
+          "status": "scheduled",
+          "workflowStatus": "scheduled",
+          "publishingState": {
+            "code": "confirmation_required",
+            "phase": "attention",
+            "label": "Needs confirmation",
+            "description": "Maeve could not confirm whether this post published. Check the platform before choosing a result.",
+            "severity": "warning",
+            "isTerminal": false,
+            "isEditable": false,
+            "isActionLocked": true,
+            "scheduledAt": "2030-12-02T10:29:00.000Z",
+            "sentAt": null,
+            "lastAttemptAt": "2030-12-02T10:29:10.000Z",
+            "nextAttemptAt": null,
+            "overdueSeconds": 3600,
+            "trigger": null,
+            "message": null
+          },
+          "scheduledAt": "2030-12-02T10:29:00.000Z",
+          "scheduleMode": "fixed",
+          "sentAt": null,
+          "calendarAt": "2030-12-02T10:29:00.000Z",
+          "archivedAt": null,
+          "createdAt": "2030-12-02T10:29:00.000Z",
+          "updatedAt": "2030-12-02T11:29:00.000Z",
+          "error": null,
+          "publishWarnings": [],
+          "failureCategory": null,
+          "recommendedAction": null,
+          "platformDeletedAt": null,
+          "platformDeletedByUserId": null,
+          "integrationId": "27272727-2727-4727-8727-272727272727",
+          "postType": "post",
+          "firstComment": null,
+          "shareToFeed": true,
+          "labelIds": [],
+          "pillarIds": [],
+          "pillars": [],
+          "formatIds": [],
+          "formats": [],
+          "campaignId": null,
+          "campaignPhaseId": null,
+          "assigneeIds": [],
+          "assignees": [],
+          "labels": [],
+          "integration": {
+            "platform": "linkedin",
+            "username": "example-portfolio",
+            "avatarUrl": null,
+            "name": "Example Portfolio",
+            "displayName": "Example Portfolio"
+          },
+          "contentMedia": [],
+          "threadMessages": [],
+          "settings": null
+        },
+        "meta": null
+      }
+    }
+  },
+  "invalidWrites": [
+    {
+      "name": "spring gap without an offset",
+      "action": "schedule_post",
+      "override": {
+        "scheduledAt": "2030-10-06T02:30:00"
+      },
+      "rejectedBy": "dto"
+    },
+    {
+      "name": "repeated daylight-saving hour without an offset",
+      "action": "schedule_post",
+      "override": {
+        "scheduledAt": "2030-04-07T02:30:00"
+      },
+      "rejectedBy": "dto"
+    },
+    {
+      "name": "invalid calendar date",
+      "action": "schedule_post",
+      "override": {
+        "scheduledAt": "2030-02-30T09:00:00+10:00"
+      },
+      "rejectedBy": "dto"
+    },
+    {
+      "name": "missing scheduled time",
+      "action": "schedule_post",
+      "omit": ["scheduledAt"],
+      "rejectedBy": "intent"
+    },
+    {
+      "name": "draft carries a scheduled time",
+      "action": "create_draft",
+      "override": {
+        "scheduledAt": "2030-07-01T09:00:00Z"
+      },
+      "rejectedBy": "intent"
+    },
+    {
+      "name": "publish now carries a scheduled time",
+      "action": "publish_now",
+      "override": {
+        "scheduledAt": "2030-07-01T09:00:00Z"
+      },
+      "rejectedBy": "intent"
+    }
+  ],
+  "replay": {
+    "action": "create_draft",
+    "sameKeyCases": [
+      {
+        "name": "simultaneous run",
+        "runId": "second-run",
+        "elapsedSeconds": 0
+      },
+      {
+        "name": "retry after losing the response",
+        "runId": "retry-run",
+        "elapsedSeconds": 2
+      },
+      {
+        "name": "after waiting for the first request",
+        "runId": "retry-run",
+        "elapsedSeconds": 4
+      }
+    ],
+    "differentKeyCases": [
+      {
+        "name": "new source record",
+        "inputOverride": {
+          "sourceRecordId": "row:106"
+        }
+      },
+      {
+        "name": "another workflow",
+        "inputOverride": {
+          "workflowId": "campaign-by-region"
+        }
+      },
+      {
+        "name": "another step",
+        "inputOverride": {
+          "stepId": "backup-draft"
+        }
+      },
+      {
+        "name": "another account",
+        "inputOverride": {
+          "integrationId": "77777777-7777-4777-8777-777777777777"
+        }
+      },
+      {
+        "name": "another operation",
+        "action": "schedule_post"
+      }
+    ],
+    "invalidKeyCases": [
+      {
+        "name": "empty source ID",
+        "inputOverride": {
+          "sourceRecordId": ""
+        }
+      },
+      {
+        "name": "no stable workflow or label",
+        "inputOverride": {
+          "workflowId": ""
+        }
+      }
+    ],
+    "withinReplayWindowSeconds": 86400,
+    "beforeReceiptReady": {
+      "status": 409,
+      "headers": {
+        "Retry-After": "2"
+      },
+      "body": {
+        "data": null,
+        "error": {
+          "code": "IDEMPOTENCY_IN_PROGRESS",
+          "message": "A request with this Idempotency-Key is still in progress.",
+          "details": {
+            "code": "IDEMPOTENCY_IN_PROGRESS",
+            "retryAfterSeconds": 2
+          }
+        }
+      }
+    },
+    "completedReplay": {
+      "status": 201,
+      "headers": {
+        "Idempotent-Replay": "true"
+      },
+      "body": {
+        "data": {
+          "id": "47474747-4747-4747-8747-474747474747",
+          "status": "draft",
+          "appUrl": "https://maeve.example.test/workspace/content/47474747-4747-4747-8747-474747474747"
+        },
+        "meta": null
+      }
+    },
+    "stopCases": [
+      {
+        "name": "content input changed after the original request",
+        "inputOverride": {
+          "caption": "Changed after the first attempt."
+        },
+        "errorCode": "IDEMPOTENCY_CONFLICT"
+      },
+      {
+        "name": "original result was deleted",
+        "errorCode": "IDEMPOTENCY_RESULT_DELETED"
+      },
+      {
+        "name": "original key revoked and new key supplied"
+      },
+      {
+        "name": "elapsed time unknown"
+      },
+      {
+        "name": "receipt window expired",
+        "elapsedSeconds": 86401
+      }
+    ]
+  }
+}

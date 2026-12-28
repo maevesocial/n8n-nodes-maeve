@@ -1,0 +1,26 @@
+{
+  "input": {
+    "workspaceId": "17171717-1717-4717-8717-171717171717",
+    "sourceRecordId": "row:104",
+    "url": "https://cdn.example.com/autumn.png",
+    "folderId": "57575757-5757-4757-8757-575757575757"
+  },
+  "queued": {
+    "id": "47474747-4747-4747-8747-474747474747",
+    "status": "queued"
+  },
+  "processing": {
+    "id": "47474747-4747-4747-8747-474747474747",
+    "status": "processing"
+  },
+  "ready": {
+    "id": "47474747-4747-4747-8747-474747474747",
+    "status": "ready",
+    "mediaId": "37373737-3737-4737-8737-373737373737"
+  },
+  "failed": {
+    "id": "47474747-4747-4747-8747-474747474747",
+    "status": "failed",
+    "reason": "source_unavailable"
+  }
+}
