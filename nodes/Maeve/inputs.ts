@@ -31,6 +31,16 @@ function stableRecordId(value: unknown): string {
   return id
 }
 
+export function optionalInput(
+  execution: IExecuteFunctions,
+  itemIndex: number,
+  name: 'automationLabel' | 'caption' | 'folderId'
+): unknown {
+  if (execution.getNode().typeVersion < 3) return execution.getNodeParameter(name, itemIndex, '')
+  const fields = execution.getNodeParameter('additionalFields', itemIndex, {}) as IDataObject
+  return fields[name] ?? ''
+}
+
 export function idempotencyKey(
   execution: IExecuteFunctions,
   itemIndex: number,
@@ -40,7 +50,7 @@ export function idempotencyKey(
 ): string {
   const workflowId = execution.getWorkflow().id
   const nodeId = execution.getNode().id
-  const labelInput = execution.getNodeParameter('automationLabel', itemIndex, '')
+  const labelInput = optionalInput(execution, itemIndex, 'automationLabel')
   if (typeof labelInput !== 'string') throw new UserError('Enter the automation label as plain text.')
   const label = labelInput.trim()
   if (!label && (!workflowId || !nodeId)) {

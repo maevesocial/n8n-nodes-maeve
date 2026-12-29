@@ -1,6 +1,6 @@
 # Maeve Social for n8n
 
-Community nodes for self-hosted n8n. Maeve connector access is limited to enabled workspaces during the pilot. Confirm access with support@maevesocial.com before installing. Installing the package does not enable API features or add it to n8n Cloud.
+Community nodes for self-hosted n8n. Use a workspace API key to create posts, manage media and receive events from Maeve Social. Webhooks are available on all plans and active trials. Cloud verification is pending.
 
 ## Try it
 
@@ -10,7 +10,9 @@ Community nodes for self-hosted n8n. Maeve connector access is limited to enable
 
 ## Actions
 
-A new step has a **Resource** field with **Post**, **Media** and **Account**. Steps saved on node version 1 keep their single list of actions, and their retry keys do not change. Use node version 2 for the new actions.
+Choose **Post**, **Media** or **Account** under **Resource**. New steps use node version 3. Find **Post Text** under **Additional Fields** for posts and **Folder ID** there for media imports and uploads. **Automation Label** is also in **Additional Fields** for steps that create records. Use the same label on every retry.
+
+Saved steps on versions 1 and 2 keep their existing fields and retry keys. If you replace a step or manually change its node version, check the mappings before running it. A new step can have a different retry key.
 
 ### Create posts
 
@@ -62,10 +64,10 @@ Use Node.js 24. Run `npm ci --ignore-scripts`, `npm run build`, `npm run lint` a
 
 ## Media imports
 
-Use **Start Media Import** with a public HTTPS file, an optional folder ID and a stable source record ID. Keep the same step and input when retrying. A source URL may contain a secret. Keep it out of saved samples and execution logs.
+Use **Media → Start Import** with a public HTTPS file, an optional folder ID and a stable source record ID. Keep the same step and input when retrying. A source URL may contain a secret. Keep it out of saved samples and execution logs.
 
-Pass the import ID to **Get Imported Media** in the same workspace with the same key. Wait before checking again if the file is still processing. A failed import stops the workflow. Check the source and use a new record ID for a replacement. Map the returned mediaId into Media Room IDs and enable Require Media so an empty mapping stops the write. Keep the post step's own record ID stable on retries.
+Pass the import ID to **Media → Get Import** in the same workspace with the same key. Wait before checking again if the file is still processing. A failed import stops the workflow. Check the source and use a new record ID for a replacement. Map the returned mediaId into Media Room IDs and choose **Media Required** so an empty mapping stops the write. Keep the post step's own record ID stable on retries.
 
 ## Additional triggers
 
-Choose a scheduled, rescheduled or unscheduled post, draft creation, media upload, account disconnection, incoming message or Auto DM email collection. [Example events](test/fixtures/domain-events.json) show the output. The matching API version is required. Use the event ID for deduplication and the content ID for calendar updates. Leave the account filter empty for media and for drafts without a single account. Inbox triggers send IDs only. An email collection does not establish marketing consent.
+Choose a scheduled, rescheduled or unscheduled post, draft creation, media upload, account disconnection, incoming message or Auto DM email collection. [Example events](test/fixtures/domain-events.json) show the output. The matching API version is required. Use the event ID for deduplication and the content ID for calendar updates. For events tied to one account, turn off **All Accounts** and select that account. Keep **All Accounts** on for drafts without a single account. Media uploads always use the workspace. Inbox triggers send IDs only. An email collection does not establish marketing consent.

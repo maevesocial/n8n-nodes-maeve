@@ -1,6 +1,6 @@
 import { UserError, type IBinaryData, type IDataObject, type IExecuteFunctions } from 'n8n-workflow'
 import { createHash } from 'node:crypto'
-import { idempotencyKey, uuid } from './inputs'
+import { idempotencyKey, optionalInput, uuid } from './inputs'
 import { MaeveError, attempt, request, requestUntilKnown } from './shared'
 
 const notSent = 'The file transfer did not finish. Run this step again with the same record ID to continue it.'
@@ -17,7 +17,7 @@ export async function uploadFile(
 ): Promise<IDataObject> {
   const property = execution.getNodeParameter('binaryPropertyName', itemIndex)
   if (typeof property !== 'string' || !property.trim()) throw new UserError('Enter the name of the input file field.')
-  const folder = execution.getNodeParameter('folderId', itemIndex, '')
+  const folder = optionalInput(execution, itemIndex, 'folderId')
   const folderId = folder ? uuid(folder, 'folder ID') : undefined
   const key = idempotencyKey(execution, itemIndex, 'upload_file', workspaceId, '')
   const binary = execution.helpers.assertBinaryData(itemIndex, property.trim())

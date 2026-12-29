@@ -25,7 +25,7 @@ const lost = () =>
   )
 
 /** Runs a version 2 step. `respond` answers Maeve's API and `put` the signed upload. */
-function step(params, respond, { continueOnFail = false, upstream = {}, binary, put = () => ({}) } = {}) {
+function step(params, respond, { continueOnFail = false, upstream = {}, binary, typeVersion = 2, put = () => ({}) } = {}) {
   const calls = []
   const puts = []
   const helpers = {
@@ -51,7 +51,7 @@ function step(params, respond, { continueOnFail = false, upstream = {}, binary, 
   const context = {
     getInputData: () => [{ json: upstream }],
     getNodeParameter: (key, _index, fallback) => ({ workspaceId, ...params })[key] ?? fallback,
-    getNode: () => ({ id: 'fixture-step', name: 'Maeve Social', type: 'maeve', typeVersion: 2 }),
+    getNode: () => ({ id: 'fixture-step', name: 'Maeve Social', type: 'maeve', typeVersion }),
     getWorkflow: () => ({ id: 'fixture-workflow' }),
     continueOnFail: () => continueOnFail,
     helpers
@@ -662,4 +662,15 @@ test("n8n's own resolver keeps saved steps, and offers new ones their operations
     .flatMap(({ options }) => options.map(({ value }) => value))
   assert.equal(new Set(offered).size, offered.length)
   for (const operation of Object.keys(savedSteps)) assert.ok(offered.includes(operation))
+})
+
+test('uploads keep the chosen folder and retry key when moved to Additional Fields', async () => {
+  const fields = { folderId: workspaceId, automationLabel: 'assets' }
+  const saved = step({ ...upload, ...fields }, uploadReply, { binary: image })
+  const added = step({ ...upload, additionalFields: fields }, uploadReply, { typeVersion: 3, binary: image })
+  await saved.run()
+  await added.run()
+  assert.deepEqual(added.calls[1].body, { folderId: fields.folderId })
+  assert.deepEqual(added.calls.map(sent), saved.calls.map(sent))
+  assert.equal(key(added.calls[0]), key(saved.calls[0]))
 })

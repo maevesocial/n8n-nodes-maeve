@@ -147,6 +147,7 @@ export class MaeveTrigger implements INodeType {
       {
         displayName: 'All Accounts',
         name: 'allAccounts',
+        required: true,
         displayOptions: { hide: { event: ['media.uploaded'] } },
         type: 'boolean',
         default: true,

@@ -12,14 +12,14 @@
     {
       "name": "Save draft",
       "type": "n8n-nodes-maeve.maeve",
-      "typeVersion": 2,
+      "typeVersion": 3,
       "position": [300, 0],
       "parameters": {
         "operation": "create_draft",
         "workspaceId": "",
         "integrationId": "",
         "sourceRecordId": "demo-row-104",
-        "caption": "Review the new opening hours.",
+        "additionalFields": { "caption": "Review the new opening hours." },
         "mediaMode": "text_only"
       }
     }

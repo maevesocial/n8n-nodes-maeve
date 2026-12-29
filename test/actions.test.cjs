@@ -267,8 +267,8 @@ test('neither media nor text-only steps can publish a failed or pending import',
 
 test('new steps require media until text is chosen, and saved steps keep the fields they were built with', () => {
   const { description } = new Maeve()
-  assert.deepEqual(description.version, [1, 2])
-  assert.equal(description.defaultVersion, 2)
+  assert.deepEqual(description.version, [1, 2, 3])
+  assert.equal(description.defaultVersion, 3)
   const fields = (version, mode) =>
     description.properties
       .filter(({ displayOptions: { show = {} } = {} }) => {
@@ -287,18 +287,19 @@ test('new steps require media until text is chosen, and saved steps keep the fie
   assert.equal(mode.default, 'media_required')
 })
 
+const { description } = new Maeve()
+const resolve = (typeVersion, parameters) => {
+  const node = { id: 'step', name: 'Maeve Social', type: 'maeve', typeVersion, position: [0, 0], parameters }
+  const resolved = NodeHelpers.getNodeParameters(description.properties, parameters, true, false, node, description)
+  const issues = NodeHelpers.getNodeParametersIssues(
+    description.properties,
+    { ...node, parameters: resolved },
+    description
+  )
+  return { resolved, issues: Object.keys(issues?.parameters ?? {}) }
+}
+
 test("n8n's own resolver keeps saved inputs and drops media hidden by Text only", () => {
-  const { description } = new Maeve()
-  const resolve = (typeVersion, parameters) => {
-    const node = { id: 'step', name: 'Maeve Social', type: 'maeve', typeVersion, position: [0, 0], parameters }
-    const resolved = NodeHelpers.getNodeParameters(description.properties, parameters, true, false, node, description)
-    const issues = NodeHelpers.getNodeParametersIssues(
-      description.properties,
-      { ...node, parameters: resolved },
-      description
-    )
-    return { resolved, issues: Object.keys(issues?.parameters ?? {}) }
-  }
   const fixture = actions.writes.find(({ action }) => action === 'create_draft')
   const { workspaceId, integrationId, caption, sourceRecordId } = fixture.input
   const base = { operation: fixture.action, workspaceId, integrationId, caption, sourceRecordId }
@@ -318,4 +319,63 @@ test("n8n's own resolver keeps saved inputs and drops media hidden by Text only"
   const text = resolve(2, { ...base, mediaMode: 'text_only', mediaIds: mediaId })
   assert.equal(Object.hasOwn(text.resolved, 'mediaIds'), false)
   assert.deepEqual(text.issues, [])
+})
+
+test('Additional Fields preserve the caption, media, platform options and retry key across node versions', async () => {
+  const fixture = actions.writes.find(({ action }) => action === 'create_draft')
+  const { workspaceId, integrationId, sourceRecordId, caption, mediaIds } = fixture.input
+  const base = { operation: 'create_draft', workspaceId, integrationId, sourceRecordId, mediaIds: mediaIds.join(',') }
+  const automationLabel = 'saved-calendar'
+  const keys = []
+  for (const typeVersion of [1, 2, 3]) {
+    const fields = typeVersion === 3
+      ? { additionalFields: { automationLabel, caption, publishTitle: 'Launch' } }
+      : { automationLabel, caption, additionalFields: { publishTitle: 'Launch' } }
+    const { resolved, issues } = resolve(typeVersion, { ...base, ...fields })
+    assert.deepEqual(issues, [])
+    assert.equal(Object.hasOwn(resolved, 'caption'), typeVersion < 3)
+    const workflow = execution([resolved], () => fixture.response.body, { typeVersion, workflowId: '' })
+    await workflow.run()
+    const [request] = workflow.calls
+    assert.deepEqual(request.body, {
+      ...fixture.request.body,
+      ...(typeVersion >= 2 ? { publishTitle: 'Launch' } : {})
+    })
+    keys.push(header(request, 'Idempotency-Key'))
+  }
+  assert.equal(new Set(keys).size, 1)
+})
+
+test('new steps keep text-only and media-required paths distinct', async () => {
+  const fixture = actions.writes.find(({ action }) => action === 'create_draft')
+  const { workspaceId, integrationId, sourceRecordId, caption } = fixture.input
+  const base = { operation: 'create_draft', workspaceId, integrationId, sourceRecordId, additionalFields: { caption } }
+  const blocked = resolve(3, base)
+  assert.deepEqual(blocked.issues, ['mediaIds'])
+  const missing = execution([blocked.resolved], undefined, { typeVersion: 3 })
+  await assert.rejects(missing.run, /requires a ready/)
+  assert.equal(missing.calls.length, 0)
+  const text = resolve(3, { ...base, mediaMode: 'text_only' })
+  assert.deepEqual(text.issues, [])
+  const workflow = execution([text.resolved], () => fixture.response.body, { typeVersion: 3 })
+  await workflow.run()
+  assert.deepEqual(workflow.calls[0].body, { integrationId, intent: 'draft', captions: { canonical: caption } })
+})
+
+test('saved and new imports send the same folder and request identity', async () => {
+  const { workspaceId, sourceRecordId, url, folderId } = require('./fixtures/media.json').input
+  const fields = { automationLabel: 'archive', folderId }
+  const keys = []
+  for (const typeVersion of [1, 2, 3]) {
+    const { resolved, issues } = resolve(typeVersion, {
+      resource: 'media', operation: 'start_import', workspaceId, sourceRecordId, url,
+      ...(typeVersion === 3 ? { additionalFields: fields } : fields)
+    })
+    assert.deepEqual(issues, [])
+    const workflow = execution([resolved], () => ({ data: { id: folderId, status: 'queued' } }), { typeVersion, workflowId: '' })
+    await workflow.run()
+    assert.deepEqual(workflow.calls[0].body, { url, folderId })
+    keys.push(header(workflow.calls[0], 'Idempotency-Key'))
+  }
+  assert.equal(new Set(keys).size, 1)
 })

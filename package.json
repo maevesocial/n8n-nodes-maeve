@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-maeve",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Create and schedule content in Maeve Social and listen for publishing outcomes.",
   "license": "MIT",
   "author": {

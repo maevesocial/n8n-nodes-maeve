@@ -10,7 +10,7 @@ import {
   type INodeTypeDescription
 } from 'n8n-workflow'
 import { accountIds, createForAccounts } from './accounts'
-import { chosenMedia, idempotencyKey, platformFields, scheduledTime, uuid } from './inputs'
+import { chosenMedia, optionalInput, idempotencyKey, platformFields, scheduledTime, uuid } from './inputs'
 import { addToQueue, cancelPost, listPosts, reschedulePost, updatePost } from './posts'
 import { methods, request, selectors } from './shared'
 import { uploadFile } from './upload'
@@ -31,15 +31,61 @@ const postActions = {
   update_post: updatePost
 } as const
 
-const showForWrites = { show: { operation: writeOperations } }
 // Version 2 groups the actions by resource and makes each new step choose between text and media. Saved version 1
 // steps keep their fields and behavior. The operations keep their names, so a step means the same in both.
 const showForSavedWrites = { show: { '@version': [1], operation: writeOperations } }
-const showForNewWrites = { show: { '@version': [2], operation: writeOperations } }
+const showForNewWrites = { show: { '@version': [2, 3], operation: writeOperations } }
 const oneAccount = { show: { ...showForNewWrites.show, accountMode: ['one'] } }
 const severalAccounts = { show: { ...showForNewWrites.show, accountMode: ['several'] } }
 
 const [workspaceSelector, accountSelector] = selectors
+
+const automationLabelField: INodeProperties = {
+  displayName: 'Automation Label',
+  name: 'automationLabel',
+  type: 'string',
+  noDataExpression: true,
+  default: '',
+  description: 'Optional permanent label for this step if the workflow is unsaved. Keep it unique and unchanged.'
+}
+const folderIdField: INodeProperties = {
+  displayName: 'Folder ID',
+  name: 'folderId',
+  type: 'string',
+  default: ''
+}
+const captionField: INodeProperties = {
+  displayName: 'Post Text',
+  name: 'caption',
+  type: 'string',
+  default: '',
+  typeOptions: { rows: 4 },
+  description: 'Text to include in the post'
+}
+
+// n8n resolves saved parameters against the field list for their original node version.
+// Keep the old paths editable so upgrading the package preserves media and retry identity.
+const savedStepFields: INodeProperties[] = [
+  { ...captionField, displayOptions: { show: { '@version': [1, 2], operation: writeOperations } } },
+  { ...automationLabelField, displayOptions: { show: { '@version': [1, 2], operation: recordOperations } } },
+  { ...folderIdField, displayOptions: { show: { '@version': [1, 2], operation: ['start_import', 'upload_file'] } } },
+  {
+    displayName: 'Require Media',
+    name: 'requireMedia',
+    type: 'boolean',
+    default: false,
+    displayOptions: showForSavedWrites,
+    description: 'Whether to stop if no Media Room ID is mapped. Enable for imported media.'
+  },
+  {
+    displayName: 'Media Room IDs',
+    name: 'mediaIds',
+    type: 'string',
+    default: '',
+    displayOptions: showForSavedWrites,
+    description: 'Existing Maeve Media Room IDs, separated by commas. Some accounts require media to publish.'
+  }
+]
 
 const postFields: INodeProperties[] = [
   { displayName: 'First Comment', name: 'firstComment', type: 'string', default: '' },
@@ -79,7 +125,7 @@ async function runAction(this: IExecuteFunctions, itemIndex: number): Promise<ID
   const imports = `${workspace}/media/import`
   if (operation === 'start_import') {
     const url = this.getNodeParameter('url', itemIndex)
-    const folder = this.getNodeParameter('folderId', itemIndex, '')
+    const folder = optionalInput(this, itemIndex, 'folderId')
     if (typeof url !== 'string' || !/^https:\/\//i.test(url)) throw new UserError('Enter a public HTTPS URL.')
     const key = idempotencyKey(this, itemIndex, operation, workspaceId, '')
     const result = await request(
@@ -128,7 +174,7 @@ async function runAction(this: IExecuteFunctions, itemIndex: number): Promise<ID
   const ids = several
     ? accountIds(this.getNodeParameter('integrationIds', itemIndex, []))
     : [uuid(this.getNodeParameter('integrationId', itemIndex), 'connected account ID')]
-  const caption = this.getNodeParameter('caption', itemIndex, '')
+  const caption = optionalInput(this, itemIndex, 'caption')
   if (typeof caption !== 'string') throw new UserError('Enter post text as a string.')
   const contentMedia = chosenMedia(this, itemIndex, this.getInputData()[itemIndex].json)
   const body: IDataObject = { intent, captions: { canonical: caption } }
@@ -151,8 +197,8 @@ export class Maeve implements INodeType {
     subtitle: '={{$parameter["operation"].replaceAll("_", " ")}}',
     icon: { light: 'file:maeve.svg', dark: 'file:maeve-dark.svg' },
     group: ['transform'],
-    version: [1, 2],
-    defaultVersion: 2,
+    version: [1, 2, 3],
+    defaultVersion: 3,
     description: 'Create, schedule and queue posts, upload media and get publishing results in Maeve',
     defaults: { name: 'Maeve Social' },
     inputs: [NodeConnectionTypes.Main],
@@ -192,13 +238,13 @@ export class Maeve implements INodeType {
             description: 'Ask Maeve to publish now and return the post ID when accepted'
           },
           {
-            name: 'Schedule Post',
+            name: 'Schedule',
             value: 'schedule_post',
             action: 'Schedule a new post',
             description: 'Create a new post with a scheduled publishing time'
           },
           {
-            name: 'Start Media Import',
+            name: 'Start Import',
             value: 'start_import',
             action: 'Start a media import',
             description: 'Copy a public HTTPS file into the Media Room'
@@ -211,7 +257,7 @@ export class Maeve implements INodeType {
         type: 'options',
         noDataExpression: true,
         default: 'post',
-        displayOptions: { show: { '@version': [2] } },
+        displayOptions: { show: { '@version': [2, 3] } },
         options: [
           { name: 'Account', value: 'account' },
           { name: 'Media', value: 'media' },
@@ -224,7 +270,7 @@ export class Maeve implements INodeType {
         type: 'options',
         noDataExpression: true,
         default: 'create_draft',
-        displayOptions: { show: { '@version': [2], resource: ['post'] } },
+        displayOptions: { show: { '@version': [2, 3], resource: ['post'] } },
         options: [
           {
             name: 'Add to Queue',
@@ -294,7 +340,7 @@ export class Maeve implements INodeType {
         type: 'options',
         noDataExpression: true,
         default: 'upload_file',
-        displayOptions: { show: { '@version': [2], resource: ['media'] } },
+        displayOptions: { show: { '@version': [2, 3], resource: ['media'] } },
         options: [
           {
             name: 'Get Import',
@@ -322,7 +368,7 @@ export class Maeve implements INodeType {
         type: 'options',
         noDataExpression: true,
         default: 'get_requirements',
-        displayOptions: { show: { '@version': [2], resource: ['account'] } },
+        displayOptions: { show: { '@version': [2, 3], resource: ['account'] } },
         options: [
           {
             name: 'Get Platform Options',
@@ -339,6 +385,7 @@ export class Maeve implements INodeType {
         ]
       },
       workspaceSelector,
+      ...savedStepFields,
       { ...accountSelector, displayOptions: showForSavedWrites },
       {
         displayName: 'Post To',
@@ -359,7 +406,7 @@ export class Maeve implements INodeType {
       { ...accountSelector, displayOptions: oneAccount },
       {
         ...accountSelector,
-        displayOptions: { show: { '@version': [2], operation: ['get_requirements', 'get_platform_options'] } }
+        displayOptions: { show: { '@version': [2, 3], operation: ['get_requirements', 'get_platform_options'] } }
       },
       {
         displayName: 'Connected Account Names or IDs',
@@ -418,27 +465,12 @@ export class Maeve implements INodeType {
         displayOptions: { show: { operation: ['start_import'] } }
       },
       {
-        displayName: 'Folder ID',
-        name: 'folderId',
-        type: 'string',
-        default: '',
-        displayOptions: { show: { operation: ['start_import', 'upload_file'] } }
-      },
-      {
         displayName: 'Import ID',
         name: 'importId',
         type: 'string',
         default: '',
         required: true,
         displayOptions: { show: { operation: ['get_import'] } }
-      },
-      {
-        displayName: 'Require Media',
-        name: 'requireMedia',
-        type: 'boolean',
-        default: false,
-        displayOptions: showForSavedWrites,
-        description: 'Whether to stop if no Media Room ID is mapped. Enable for imported media.'
       },
       {
         displayName: 'Post ID',
@@ -459,23 +491,6 @@ export class Maeve implements INodeType {
           }
         },
         description: 'The post ID returned by Maeve'
-      },
-      {
-        displayName: 'Post Text',
-        name: 'caption',
-        type: 'string',
-        default: '',
-        typeOptions: { rows: 4 },
-        displayOptions: showForWrites,
-        description: 'Text to include in the post'
-      },
-      {
-        displayName: 'Media Room IDs',
-        name: 'mediaIds',
-        type: 'string',
-        default: '',
-        displayOptions: showForSavedWrites,
-        description: 'Existing Maeve Media Room IDs, separated by commas. Some accounts require media to publish.'
       },
       {
         displayName: 'Media',
@@ -528,13 +543,13 @@ export class Maeve implements INodeType {
         description: 'A permanent ID from the source. Reuse the same ID and inputs when retrying the same post.'
       },
       {
-        displayName: 'Automation Label',
-        name: 'automationLabel',
-        type: 'string',
-        noDataExpression: true,
-        default: '',
-        displayOptions: { show: { operation: recordOperations } },
-        description: 'Optional permanent label for this step if the workflow is unsaved. Keep it unique and unchanged.'
+        displayName: 'Additional Fields',
+        name: 'additionalFields',
+        type: 'collection',
+        placeholder: 'Add Field',
+        default: {},
+        displayOptions: { show: { '@version': [2], operation: writeOperations } },
+        options: postFields
       },
       {
         displayName: 'Additional Fields',
@@ -542,8 +557,17 @@ export class Maeve implements INodeType {
         type: 'collection',
         placeholder: 'Add Field',
         default: {},
-        displayOptions: showForNewWrites,
-        options: postFields
+        displayOptions: { show: { '@version': [3], operation: writeOperations } },
+        options: [automationLabelField, ...postFields, captionField]
+      },
+      {
+        displayName: 'Additional Fields',
+        name: 'additionalFields',
+        type: 'collection',
+        placeholder: 'Add Field',
+        default: {},
+        displayOptions: { show: { '@version': [3], operation: ['start_import', 'upload_file'] } },
+        options: [automationLabelField, folderIdField]
       },
       {
         displayName: 'Options',

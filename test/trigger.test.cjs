@@ -176,3 +176,19 @@ test('Maeve server signatures accept a UTF-8 payload and reject stale or out-of-
   assert.deepEqual(await deliver({ ...event, type: 'post.published' }), denied)
   assert.deepEqual(await deliver({ ...event, data: { ...event.data, integrationId: randomUUID() } }), denied)
 })
+
+test('n8n requires the trigger scope and accepts both workspace and single-account choices', () => {
+  const { NodeHelpers } = require('n8n-workflow')
+  const { description } = trigger
+  const { properties } = description
+  assert.equal(properties.find(field => field.name === 'allAccounts').required, true)
+  for (const allAccounts of [true, false]) {
+    const params = { workspaceId: randomUUID(), event: 'post.failed', allAccounts, integrationId: randomUUID() }
+    const node = { name: 'Trigger', type: 'maeveTrigger', typeVersion: 1, parameters: params, position: [0, 0] }
+    node.parameters = NodeHelpers.getNodeParameters(properties, params, true, false, node, description)
+    assert.equal(node.parameters.allAccounts, allAccounts)
+    assert.equal(node.parameters.integrationId, allAccounts ? undefined : params.integrationId)
+    const issues = NodeHelpers.getNodeParametersIssues(properties, node, description)
+    assert.deepEqual(Object.keys(issues?.parameters ?? {}), [])
+  }
+})
