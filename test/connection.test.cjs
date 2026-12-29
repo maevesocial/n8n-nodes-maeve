@@ -43,7 +43,7 @@ test('a full workspace shows a safe next step even when the HTTP error is wrappe
   }
   await assert.rejects(
     request(ctx, 'POST', '/workspaces'),
-    e => e.status === 409 && e.message.includes('10 webhook slots') && !e.message.includes('private')
+    e => e.status === 409 && e.message.includes('All webhook slots') && !e.message.includes('private')
   )
 })
 test('two simultaneous creates and a lost response converge on one draft', async () => {

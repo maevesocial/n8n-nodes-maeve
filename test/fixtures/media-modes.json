@@ -1,0 +1,63 @@
+{
+  "field": "mediaMode",
+  "choices": ["text_only", "media_required"],
+  "cases": [
+    { "name": "text only without media", "mediaMode": "text_only", "mediaIds": [], "sends": [] },
+    { "name": "text only with an empty mapping", "mediaMode": "text_only", "mediaIds": [""], "sends": [] },
+    {
+      "name": "text only with media mapped",
+      "mediaMode": "text_only",
+      "mediaIds": ["37373737-3737-4737-8737-373737373737"],
+      "stops": "contradiction"
+    },
+    {
+      "name": "media required with two items in order",
+      "mediaMode": "media_required",
+      "mediaIds": ["37373737-3737-4737-8737-373737373737", "38383838-3838-4838-8838-383838383838"],
+      "sends": ["37373737-3737-4737-8737-373737373737", "38383838-3838-4838-8838-383838383838"]
+    },
+    { "name": "media required without media", "mediaMode": "media_required", "mediaIds": [], "stops": "missing" },
+    {
+      "name": "media required with an empty mapping",
+      "mediaMode": "media_required",
+      "mediaIds": [""],
+      "stops": "missing"
+    },
+    {
+      "name": "media required with the second item empty",
+      "mediaMode": "media_required",
+      "mediaIds": ["37373737-3737-4737-8737-373737373737", ""],
+      "stops": "partial"
+    },
+    {
+      "name": "media required with the first item empty",
+      "mediaMode": "media_required",
+      "mediaIds": [" ", "37373737-3737-4737-8737-373737373737"],
+      "stops": "partial"
+    },
+    {
+      "name": "media required with a value that is not an ID",
+      "mediaMode": "media_required",
+      "mediaIds": ["queued"],
+      "stops": "invalid"
+    },
+    { "name": "no choice", "mediaIds": [], "stops": "choice" },
+    { "name": "an unknown choice", "mediaMode": "optional", "mediaIds": [], "stops": "choice" }
+  ],
+  "saved": [
+    { "name": "saved text-only step", "mediaIds": [], "sends": [] },
+    { "name": "saved step with the media check off", "requireMedia": false, "mediaIds": [], "sends": [] },
+    {
+      "name": "saved step with media and the check off",
+      "requireMedia": false,
+      "mediaIds": ["37373737-3737-4737-8737-373737373737"],
+      "sends": ["37373737-3737-4737-8737-373737373737"]
+    },
+    { "name": "saved step with the media check on", "requireMedia": true, "mediaIds": [], "stops": "missing" },
+    {
+      "name": "saved step with one item empty",
+      "mediaIds": ["37373737-3737-4737-8737-373737373737", ""],
+      "stops": "invalid"
+    }
+  ]
+}

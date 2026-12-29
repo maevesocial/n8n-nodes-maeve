@@ -10,20 +10,51 @@ Community nodes for self-hosted n8n. Maeve connector access is limited to enable
 
 ## Actions
 
-- **Create Draft** saves one post for review. No publishing job is created.
-- **Schedule Post** creates a new post. Include a time zone, for example 2030-07-01T19:00:00+10:00.
-- **Publish Now** requests immediate publishing. Acceptance does not confirm publication.
-- **Get Content** looks up a post by ID. Keep the ID returned by each successful write.
+A new step has a **Resource** field with **Post**, **Media** and **Account**. Steps saved on node version 1 keep their single list of actions, and their retry keys do not change. Use node version 2 for the new actions.
 
-Choose one connected account per write. Text-only drafts can be completed in Maeve. To publish a photo, video, carousel, story or reel, use existing Media Room IDs in order, separated by commas. Use the import steps below for public HTTPS files. Instagram and TikTok need suitable media to publish. Finish any platform-specific setup or approvals in Maeve.
+### Create posts
+
+- **Create Draft** saves one post for review. No publishing job is created.
+- **Schedule** creates a new post. Include a time zone, for example 2030-07-01T19:00:00+10:00.
+- **Publish Now** requests immediate publishing. Acceptance does not confirm publication.
+
+Text-only drafts can be completed in Maeve. To publish a photo, video, carousel, story or reel, use existing Media Room IDs in order, separated by commas. Upload a file from an earlier step or import a public HTTPS file first. Instagram and TikTok need suitable media to publish. Finish any platform-specific setup or approvals in Maeve.
+
+### Several accounts in one step (new)
+
+Set **Post To** to **Several Accounts** and choose up to 25. The step checks every account, the media count and any required title before it sends the first post. It returns one result per account with an outcome of accepted, failed, unknown or not_sent, plus the post ID when there is one. If some accounts fail, the step stops and names the posts confirmed on this run. If the rate limit interrupts a replay, a previous run may already have saved posts the replay could not check. Set On Error to Continue to pass the results on instead. Run the step again with the same record ID to finish. Each account has its own retry key, the same one a single-account step uses, so saved posts are not created again within the 24-hour window. Platform settings work only when every chosen account is on the same platform.
+
+### Change saved posts (new)
+
+- **Add to Queue** gives a draft the next open slot, or the front of the queue. The result shows whether the account is active or paused, because a paused account takes posts and sends nothing until someone resumes it. When every slot in the next year is taken the draft stays a draft. An account with no time slots keeps the draft waiting until it gets some.
+- **Reschedule** moves a scheduled post by its ID. Include a time zone. Fill in the expected current time to stop when the post has already been moved. The step also stops if someone edits the post while it runs.
+- **Cancel Schedule** returns a scheduled or queued post to drafts. It never deletes a post or changes anything on a network. A post that goes out together with other accounts has to be changed in Maeve.
+- **Update** changes the text, title, first comment or media of a draft or scheduled post. Fields you do not add stay as they are. If someone changes the post after this step reads it, the step stops. Check the post in Maeve before retrying a lost response.
+
+### Look things up
+
+- **Get** looks up a post by ID. Keep the ID returned by each successful write.
+- **List** (new) returns one item per post. Filter by status and account, then set a limit or return all.
+- **Get Analytics** (new) returns the latest stored results of a published post or `no_results_yet` if none have arrived.
+- **Get Requirements** and **Get Platform Options** (new) show what an account accepts, such as post types, media limits and Pinterest boards.
+
+### Upload a file (new)
+
+**Upload File** sends a file from an earlier step to the Media Room. Enter the name of the input file field, usually data, and a permanent source record ID. Map the returned mediaId into **Media Room IDs**. Repeating the step within 24 hours with the same record ID and file returns the same media item, also after a lost response. A changed file needs a new record ID. The storage limits of your plan apply, and a refused file does not use up storage. An upload that never finishes expires on its own. The Maeve key is never sent to the storage service.
+
+### Text or media
+
+A new writing step has a **Media** field, set to **Media required**. It stops before creating a post when a mapped ID is missing, including one of several. Choose **Text only** for a post without media. If the previous step is a media import or upload, both modes block a failed or pending result, even with Continue On Fail enabled. Send intentional text-only posts on a separate branch.
+
+Steps saved before this field existed stay on node version 1 with **Require Media** and work as before. An empty mapping there still creates a text-only post when Require Media is off. To get the new check, add the step again and keep its record IDs. A replacement step has its own identity, so do not rerun rows the old step already created.
 
 ## Events
 
 Choose **Post Failed**, **Post Published** or **Post Could Not Be Confirmed**. For an uncertain result, check the network before taking any further action. Never automatically repost. A published post may have no public link. Use the Maeve link to inspect it.
 
-Each published trigger consumes one of ten workspace slots. Unpublish before changing the key, workspace, event or n8n address. If a key is revoked or a trigger is disabled, ask a manager to remove the old entry in Maeve Settings → Webhooks before reconnecting. Keep callback links and credentials private.
+Each published trigger consumes one of 20 workspace slots, shared with every other tool and with webhooks that are switched off. Unpublish before changing the key, workspace, event or n8n address. If a key is revoked or a trigger is disabled, ask a manager to remove the old entry in Maeve Settings → Webhooks before reconnecting. Keep callback links and credentials private.
 
-The trigger derives a signing key from the credential and saved workflow, step and filters. It checks the original bytes, signature, event ID, five-minute clock window and configured scope. Keep clocks synchronized. A valid event can arrive more than once.
+The trigger derives a signing key from the credential and saved workflow, step and filters. It checks the original bytes, signature, event ID, five-minute clock window and configured scope. Keep clocks synchronized. Delivery can repeat or arrive out of order. Store the event ID before taking an action that must run once. When the current schedule matters, read the post again by ID. After activating a workflow, verify its subscription in Maeve Settings → Webhooks before sending the first event.
 
 ## Develop
 

@@ -1,0 +1,156 @@
+{
+  "workspaceId": "17171717-1717-4717-8717-171717171717",
+  "post": {
+    "id": "57575757-5757-4757-8757-575757575757",
+    "integrationId": "27272727-2727-4727-8727-272727272727",
+    "status": "scheduled",
+    "scheduleMode": "fixed",
+    "scheduledAt": "2030-07-01T09:00:00.000Z",
+    "updatedAt": "2030-06-20T03:04:05.678Z",
+    "reviewLifecycle": null,
+    "appUrl": "https://maeve.example.test/workspace/content/57575757-5757-4757-8757-575757575757"
+  },
+  "reviewed": {
+    "reviewLifecycle": { "phase": "team", "state": "approved" },
+    "currentVersionId": "87878787-8787-4787-8787-878787878787"
+  },
+  "list": {
+    "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content",
+    "filters": {
+      "status": "scheduled",
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "sortBy": "scheduledAt",
+      "sortDirection": "asc"
+    }
+  },
+  "reschedule": {
+    "scheduledAt": "2030-07-02T19:00:00+10:00",
+    "sameTimeElsewhere": "2030-07-01T19:00:00+10:00",
+    "request": {
+      "method": "PATCH",
+      "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content/57575757-5757-4757-8757-575757575757/schedule",
+      "body": {
+        "scheduledAt": "2030-07-02T19:00:00+10:00",
+        "expectedItems": [
+          {
+            "contentId": "57575757-5757-4757-8757-575757575757",
+            "expectedVersionId": null,
+            "expectedUpdatedAt": "2030-06-20T03:04:05.678Z"
+          }
+        ]
+      }
+    }
+  },
+  "cancel": {
+    "request": {
+      "method": "PATCH",
+      "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content/57575757-5757-4757-8757-575757575757/schedule",
+      "body": {
+        "scheduledAt": null,
+        "expectedItems": [
+          {
+            "contentId": "57575757-5757-4757-8757-575757575757",
+            "expectedVersionId": null,
+            "expectedUpdatedAt": "2030-06-20T03:04:05.678Z"
+          }
+        ]
+      }
+    },
+    "waitingRequest": {
+      "method": "PATCH",
+      "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/queue/items/57575757-5757-4757-8757-575757575757",
+      "body": { "action": "move_to_drafts", "expectedScheduledAt": null }
+    }
+  },
+  "queue": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/queue/items",
+      "body": { "items": [{ "contentId": "57575757-5757-4757-8757-575757575757", "position": "next_open_slot" }] }
+    },
+    "added": {
+      "contentId": "57575757-5757-4757-8757-575757575757",
+      "integrationId": "27272727-2727-4727-8727-272727272727",
+      "scheduledAt": "2030-07-03T23:00:00.000Z",
+      "movedCount": 0
+    }
+  },
+  "update": {
+    "input": { "caption": "Corrected opening hours.", "mediaIds": ["37373737-3737-4737-8737-373737373737"] },
+    "request": {
+      "method": "PATCH",
+      "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/content/57575757-5757-4757-8757-575757575757",
+      "body": {
+        "expectedUpdatedAt": "2030-06-20T03:04:05.678Z",
+        "captions": { "canonical": "Corrected opening hours." },
+        "contentMedia": [{ "mediaId": "37373737-3737-4737-8737-373737373737", "order": 0 }]
+      }
+    }
+  },
+  "accounts": [
+    {
+      "id": "27272727-2727-4727-8727-272727272727",
+      "platform": "linkedin",
+      "displayName": "Studio",
+      "status": "connected"
+    },
+    {
+      "id": "28282828-2828-4828-8828-282828282828",
+      "platform": "instagram",
+      "displayName": "Studio photos",
+      "status": "connected"
+    },
+    {
+      "id": "29292929-2929-4929-8929-292929292929",
+      "platform": "linkedin",
+      "displayName": "Second studio",
+      "status": "connected"
+    },
+    {
+      "id": "26262626-2626-4626-8626-262626262626",
+      "platform": "linkedin",
+      "displayName": "Old studio",
+      "status": "requires_reauth"
+    }
+  ],
+  "upload": {
+    "bytes": "Synthetic image bytes",
+    "filename": "autumn.jpg",
+    "contentType": "image/jpg",
+    "sha256": "f01f14b663326dab92f5ce856d4b9d690c32d265a6a29e4b26db9ba263fcc336",
+    "path": "/v1/workspaces/17171717-1717-4717-8717-171717171717/media/upload",
+    "session": {
+      "sessionId": "97979797-9797-4797-8797-979797979797",
+      "uploadUrl": "https://uploads.example.test/autumn?signature=synthetic-secret",
+      "expiresIn": 3600,
+      "contentType": "image/jpeg"
+    },
+    "finishedSession": {
+      "sessionId": "97979797-9797-4797-8797-979797979797",
+      "uploadUrl": null,
+      "expiresIn": 0,
+      "contentType": "image/jpeg"
+    },
+    "completed": {
+      "id": "37373737-3737-4737-8737-373737373737",
+      "url": "https://media.example.test/autumn.jpg",
+      "thumbnailUrl": null,
+      "folderId": null,
+      "width": 1080,
+      "height": 1350,
+      "durationSeconds": null,
+      "pageCount": null
+    }
+  },
+  "errors": [
+    { "status": 403, "code": "MEDIA_QUOTA_EXCEEDED", "says": "storage", "on": "upload" },
+    { "status": 429, "code": "MEDIA_PENDING_UPLOAD_LIMIT_REACHED", "says": "uploads are in progress", "on": "upload" },
+    { "status": 400, "code": "QUEUE_FULL", "says": "Every time slot in the next year is taken", "on": "queue" },
+    { "status": 400, "code": "QUEUE_NO_TIME_SLOTS", "says": "no time slots", "on": "queue" },
+    { "status": 400, "code": "QUEUE_NO_MATCHING_TIME_SLOT", "says": "another label", "on": "queue" },
+    { "status": 409, "code": "QUEUE_CHANGED", "says": "queue changed", "on": "queue" },
+    { "status": 403, "code": "QUEUE_UNAVAILABLE", "says": "not available in this workspace", "on": "queue" },
+    { "status": 409, "code": "content_time_change_stale", "says": "changed while the step ran", "on": "reschedule" },
+    { "status": 409, "code": "content_root_scope_conflict", "says": "together with other accounts", "on": "reschedule" }
+  ]
+}

@@ -1,7 +1,17 @@
 const assert = require('node:assert/strict')
 const { test } = require('node:test')
+const { NodeHelpers } = require('n8n-workflow')
 const actions = require('./fixtures/actions.json')
+const modes = require('./fixtures/media-modes.json')
 const { Maeve } = require('../dist/nodes/Maeve/Maeve.node.js')
+
+const mediaStops = {
+  contradiction: /set to Text only/,
+  missing: /requires a ready/,
+  partial: /mapped media items is empty/,
+  invalid: /valid Media Room ID/,
+  choice: /Choose Text only or Media required/
+}
 
 function nodeParameters(fixture, overrides = {}) {
   return {
@@ -19,14 +29,15 @@ function execution(
     workflowId = items[0]?.workflowId ?? 'fixture-workflow',
     nodeId = items[0]?.stepId ?? 'fixture-step',
     continueOnFail = false,
-    executionId = 'fixture-run'
+    executionId = 'fixture-run',
+    typeVersion = 1
   } = {}
 ) {
   const calls = []
   const context = {
     getInputData: () => items.map(item => ({ json: item.upstream ?? {} })),
     getNodeParameter: (key, index, fallback) => items[index][key] ?? fallback,
-    getNode: () => ({ id: nodeId, name: 'Maeve Social', type: 'maeve', typeVersion: 1 }),
+    getNode: () => ({ id: nodeId, name: 'Maeve Social', type: 'maeve', typeVersion }),
     getWorkflow: () => ({ id: workflowId, name: 'Fixture workflow', active: false }),
     getExecutionId: () => executionId,
     continueOnFail: () => continueOnFail,
@@ -198,15 +209,113 @@ test('replays the source key, requires a ready import and never sends an empty m
   assert.deepEqual(schedule.calls[0].body.contentMedia, [{ mediaId: f.ready.mediaId, order: 0 }])
 })
 
-test('new nodes group operations by resource and saved v1 nodes retain every original operation', () => {
-  const { properties, version } = new Maeve().description
-  assert.deepEqual(version, [1, 1.1])
-  const operations = (v, resource) => properties.filter(p => p.name === 'operation' &&
-    p.displayOptions.show['@version'].includes(v) && p.displayOptions.show.resource?.[0] === resource)
-    .flatMap(p => p.options.map(o => o.value))
-  const post = operations(1.1, 'post')
-  const media = operations(1.1, 'mediaImport')
-  assert.deepEqual(post, ['create_draft', 'get_content', 'publish_now', 'schedule_post'])
-  assert.deepEqual(media, ['get_import', 'start_import'])
-  assert.deepEqual(operations(1).sort(), [...post, ...media].sort())
+for (const [typeVersion, cases] of [
+  [2, modes.cases],
+  [1, modes.saved]
+]) {
+  for (const { name, mediaMode, requireMedia, mediaIds, sends, stops } of cases) {
+    test(`version ${typeVersion} ${sends ? 'sends' : 'stops'} ${name}`, async () => {
+      for (const fixture of actions.writes) {
+        const params = nodeParameters(fixture, { mediaMode, requireMedia, mediaIds: mediaIds.join(',') })
+        const workflow = execution([params], () => fixture.response.body, { typeVersion })
+        if (stops) {
+          await assert.rejects(workflow.run, mediaStops[stops])
+          assert.equal(workflow.calls.length, 0)
+          continue
+        }
+        await workflow.run()
+        assert.deepEqual(
+          workflow.calls[0].body.contentMedia,
+          sends.length ? sends.map((mediaId, order) => ({ mediaId, order })) : undefined
+        )
+      }
+    })
+  }
+}
+
+test('a mapping that resolves to nothing stops a media step and leaves a text step alone', async () => {
+  const fixture = actions.writes.find(({ action }) => action === 'schedule_post')
+  for (const mediaIds of [undefined, null]) {
+    const params = nodeParameters(fixture, { mediaIds })
+    const blocked = execution([{ ...params, mediaMode: 'media_required' }], undefined, { typeVersion: 2 })
+    await assert.rejects(blocked.run, /requires a ready/)
+    assert.equal(blocked.calls.length, 0)
+    const text = execution([{ ...params, mediaMode: 'text_only' }], () => fixture.response.body, { typeVersion: 2 })
+    await text.run()
+    assert.deepEqual(text.calls[0].body, fixture.request.body)
+  }
+})
+
+test('neither media nor text-only steps can publish a failed or pending import', async () => {
+  const f = require('./fixtures/media.json')
+  const fixture = actions.writes.find(({ action }) => action === 'schedule_post')
+  const check = { operation: 'get_import', workspaceId: f.input.workspaceId, importId: f.queued.id }
+  for (const data of [f.queued, f.processing, f.failed]) {
+    const [[{ json: upstream }]] = await execution([check], () => ({ data }), { continueOnFail: true }).run()
+    for (const mediaIds of ['', f.ready.mediaId]) {
+      const params = nodeParameters(fixture, { mediaMode: 'media_required', mediaIds, upstream })
+      const blocked = execution([params], undefined, { typeVersion: 2 })
+      await assert.rejects(blocked.run, /Media Room ID/)
+      assert.equal(blocked.calls.length, 0)
+    }
+    const fallback = nodeParameters(fixture, { mediaMode: 'text_only', mediaIds: '', upstream })
+    const text = execution([fallback], () => fixture.response.body, { typeVersion: 2 })
+    await assert.rejects(text.run, /comes from a media import/)
+    assert.equal(text.calls.length, 0)
+  }
+})
+
+test('new steps require media until text is chosen, and saved steps keep the fields they were built with', () => {
+  const { description } = new Maeve()
+  assert.deepEqual(description.version, [1, 2])
+  assert.equal(description.defaultVersion, 2)
+  const fields = (version, mode) =>
+    description.properties
+      .filter(({ displayOptions: { show = {} } = {} }) => {
+        const shown = { '@version': version, operation: 'schedule_post', mediaMode: mode }
+        return Object.entries(show).every(([key, values]) => values.includes(shown[key]))
+      })
+      .map(({ name }) => name)
+      .filter(name => ['mediaMode', 'mediaIds', 'requireMedia'].includes(name))
+      .sort()
+  assert.deepEqual(fields(1), ['mediaIds', 'requireMedia'])
+  assert.deepEqual(fields(2, 'text_only'), ['mediaMode'])
+  assert.deepEqual(fields(2, 'media_required'), ['mediaIds', 'mediaMode'])
+  const mode = description.properties.find(({ name }) => name === 'mediaMode')
+  assert.equal(mode.required, true)
+  assert.deepEqual(mode.options.map(({ value }) => value).sort(), [...modes.choices].sort())
+  assert.equal(mode.default, 'media_required')
+})
+
+test("n8n's own resolver keeps saved inputs and drops media hidden by Text only", () => {
+  const { description } = new Maeve()
+  const resolve = (typeVersion, parameters) => {
+    const node = { id: 'step', name: 'Maeve Social', type: 'maeve', typeVersion, position: [0, 0], parameters }
+    const resolved = NodeHelpers.getNodeParameters(description.properties, parameters, true, false, node, description)
+    const issues = NodeHelpers.getNodeParametersIssues(
+      description.properties,
+      { ...node, parameters: resolved },
+      description
+    )
+    return { resolved, issues: Object.keys(issues?.parameters ?? {}) }
+  }
+  const fixture = actions.writes.find(({ action }) => action === 'create_draft')
+  const { workspaceId, integrationId, caption, sourceRecordId } = fixture.input
+  const base = { operation: fixture.action, workspaceId, integrationId, caption, sourceRecordId }
+  const [mediaId] = fixture.input.mediaIds
+
+  const saved = resolve(1, { ...base, requireMedia: true, mediaIds: mediaId })
+  assert.deepEqual([saved.resolved.requireMedia, saved.resolved.mediaIds], [true, mediaId])
+  assert.deepEqual(saved.issues, [])
+  const savedText = resolve(1, base)
+  assert.deepEqual([savedText.resolved.requireMedia, savedText.resolved.mediaIds], [false, ''])
+  assert.equal(Object.hasOwn(savedText.resolved, 'mediaMode'), false)
+  assert.deepEqual(savedText.issues, [])
+
+  const added = resolve(2, base)
+  assert.equal(added.resolved.mediaMode, 'media_required')
+  assert.deepEqual(added.issues, ['mediaIds'])
+  const text = resolve(2, { ...base, mediaMode: 'text_only', mediaIds: mediaId })
+  assert.equal(Object.hasOwn(text.resolved, 'mediaIds'), false)
+  assert.deepEqual(text.issues, [])
 })
